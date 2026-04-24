@@ -12,7 +12,7 @@
 
 | Phase | Status | Start Time | End Time | Duration | Notes |
 |-------|--------|-----------|----------|----------|-------|
-| Phase 1: Setup | ⏳ In Progress | 00:00 | - | 30 min | Step 1.1 Complete |
+| Phase 1: Setup | ⏳ In Progress | 00:00 | - | 30 min | Step 1.1 ✅ + Step 1.2 ✅ |
 | Phase 2: Backend API | ⏳ Not Started | - | - | 45 min | |
 | Phase 3: WebSocket | ⏳ Not Started | - | - | 20 min | |
 | Phase 4: Frontend UI | ⏳ Not Started | - | - | 30 min | |
@@ -38,19 +38,22 @@
 ---
 
 ### 1.2 Setup MongoDB Atlas
-- [ ] Go to https://www.mongodb.com/cloud/atlas
-- [ ] Create free account (or login if exists)
-- [ ] Create new project: "heyama"
-- [ ] Create cluster (free tier, M0)
-- [ ] Wait for cluster to initialize (~5-10 min)
-- [ ] Create database user (username/password)
-- [ ] Create database: "heyama"
-- [ ] Whitelist IP (allow all for development: 0.0.0.0/0)
-- [ ] Get connection string: `mongodb+srv://username:password@cluster.mongodb.net/heyama`
-- [ ] Save connection string → will use in `.env`
+- [x] Go to https://www.mongodb.com/cloud/atlas
+- [x] Create free account (or login if exists)
+- [x] Create new project: "heyama"
+- [x] Create cluster (free tier, M0)
+- [x] Wait for cluster to initialize (~5-10 min)
+- [x] Create database user (username/password)
+- [x] Create database: "heyama"
+- [x] Whitelist IP (allow all for development: 0.0.0.0/0)
+- [x] Get connection string: `mongodb+srv://username:password@cluster.mongodb.net/heyama`
+- [x] Save connection string → will use in `.env`
+- [x] Created `heyama-api/.env.example` (template)
+- [x] Created `heyama-api/.env` (with MongoDB credentials)
+- [x] Created `heyama-web/.env.local` (frontend config)
 
-**Status**: ⏳
-**Notes**:
+**Status**: ✅ COMPLETE
+**Notes**: MongoDB Atlas cluster active in Belgium region. Database user: heyama_db_user. Connection string saved in .env
 
 ---
 
