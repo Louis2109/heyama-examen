@@ -12,7 +12,7 @@
 
 | Phase | Status | Start Time | End Time | Duration | Notes |
 |-------|--------|-----------|----------|----------|-------|
-| Phase 1: Setup | ⏳ Not Started | - | - | 30 min | |
+| Phase 1: Setup | ⏳ In Progress | 00:00 | - | 30 min | Step 1.1 Complete |
 | Phase 2: Backend API | ⏳ Not Started | - | - | 45 min | |
 | Phase 3: WebSocket | ⏳ Not Started | - | - | 20 min | |
 | Phase 4: Frontend UI | ⏳ Not Started | - | - | 30 min | |
@@ -26,14 +26,14 @@
 **Objective**: Create project structure, initialize both apps, setup environment
 
 ### 1.1 Initialize Git & Folder Structure
-- [ ] Create git repo in `/home/david/Desktop/Projet/heyama`
-- [ ] Initialize git: `git init`
-- [ ] Create `.gitignore` for root
-- [ ] Create subdirectories: `heyama-api/` and `heyama-web/`
-- [ ] Create `README.md` and `process.md` (this file)
+- [x] Create git repo in `/home/david/Desktop/Projet/heyama`
+- [x] Initialize git: `git init`
+- [x] Create `.gitignore` for root
+- [x] Create subdirectories: `heyama-api/` and `heyama-web/`
+- [x] Create `README.md` and `process.md` (this file)
 
-**Status**: ⏳
-**Notes**:
+**Status**: ✅ COMPLETE
+**Notes**: Gitignore properly configured for Node/NestJS/Next.js. Repo connected to GitHub.
 
 ---
 
