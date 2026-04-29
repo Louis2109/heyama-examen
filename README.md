@@ -66,10 +66,10 @@
         │                  │                  │
         ▼                  ▼                  ▼
     ┌─────────┐      ┌──────────┐      ┌─────────────┐
-    │MongoDB  │      │Scaleway  │      │Socket.io    │
-    │Atlas    │      │S3 Bucket │      │Broadcasting │
+    │MongoDB  │      │Firebase  │      │Socket.io    │
+    │Atlas    │      │Storage   │      │Broadcasting│
     │(Database)      │(Image    │      │(Real-time)  │
-    │         │      │Storage)  │      │             │
+    │         │      │Bucket)   │      │             │
     └─────────┘      └──────────┘      └─────────────┘
 ```
 
@@ -102,7 +102,7 @@ heyama/
 │   │   │
 │   │   ├── storage/
 │   │   │   ├── storage.module.ts
-│   │   │   ├── storage.service.ts      # S3/Scaleway integration
+   │   │   ├── storage.service.ts      # Firebase Storage integration
 │   │   │   └── storage.interface.ts
 │   │   │
 │   │   ├── config/
@@ -179,7 +179,7 @@ heyama/
 | **Framework** | NestJS | Type-safe, modular backend framework |
 | **Runtime** | Node.js + TypeScript | JavaScript with static typing |
 | **Database** | MongoDB + Mongoose | NoSQL database + ODM |
-| **Storage** | Scaleway S3 API | Image storage (S3-compatible) |
+| **Storage** | Firebase Storage SDK | Cloud image storage (Google) |
 | **Real-time** | Socket.io | WebSocket communication |
 | **File Upload** | Multer | Multipart form data handling |
 | **Validation** | class-validator | DTO validation |
@@ -203,7 +203,7 @@ heyama/
 | Service | Provider | Purpose |
 |---------|----------|---------|
 | **Database** | MongoDB Atlas | Cloud MongoDB hosting |
-| **Image Storage** | Scaleway S3 | S3-compatible object storage |
+| **Image Storage** | Firebase Storage | Cloud image storage (Google) |
 | **Local Testing** | Localhost | Development environment |
 
 ---
@@ -217,7 +217,7 @@ interface IObject {
   _id: ObjectId;                    // MongoDB auto-generated ID
   title: string;                    // Required, max 255 chars
   description: string;              // Required, max 2000 chars
-  imageUrl: string;                 // S3 URL
+  imageUrl: string;                 // Firebase Storage URL
   createdAt: Date;                  // Auto-timestamp
   updatedAt?: Date;                 // Optional update timestamp
 }
@@ -274,10 +274,10 @@ DELETE /api/objects/:id
        Response: { message: "Object deleted successfully" }
        Status:   200 OK | 404 Not Found | 500 Server Error
 
-<!-- Hello Copilot, ajoute aussi le Endpoint EDIT -->
-EDIT   /api/objects/:id
-       Response: 
-       Status:
+PATCH  /api/objects/:id
+       Request:  multipart form data (title, description, file - all optional)
+       Response: { _id, title, description, imageUrl, createdAt }
+       Status:   200 OK | 404 Not Found | 400 Bad Request | 500 Server Error
 ```
 
 ### WebSocket Events (Socket.io)
@@ -309,7 +309,7 @@ SERVER → CLIENT (Broadcast)
 - ✅ Filename sanitization (remove path traversal)
 - ✅ MIME type validation
 - ✅ File size limits
-- ✅ Virus scan (optional, via S3)
+- ✅ Virus scan (optional, via Firebase)
 
 ### CORS Configuration
 - ✅ Allow only frontend origin (`http://localhost:3000`)
@@ -337,7 +337,7 @@ SERVER → CLIENT (Broadcast)
                            │
 3. Backend receives request
    - Validate input
-   - Upload image to Scaleway S3
+   - Upload image to Firebase Storage
    - Save object to MongoDB
                            │
 4. Backend broadcasts "object:created" event via Socket.io
@@ -364,12 +364,10 @@ PORT=3001
 # Database - MongoDB Atlas
 MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/heyama
 
-# Scaleway S3
-SCALEWAY_ACCESS_KEY=your_access_key
-SCALEWAY_SECRET_KEY=your_secret_key
-SCALEWAY_BUCKET_NAME=heyama-objects
-SCALEWAY_REGION=fr-par
-SCALEWAY_ENDPOINT=https://s3.fr-par.scw.cloud
+# Firebase Storage
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_STORAGE_BUCKET=your_bucket_name.appspot.com
+FIREBASE_CREDENTIALS_PATH=./firebase-credentials.json
 
 # Frontend URL (CORS)
 FRONTEND_URL=http://localhost:3000
@@ -393,6 +391,7 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
    - POST /objects with valid data → 201 + returns object
    - GET /objects → returns list
    - GET /objects/:id → returns single object
+   - PATCH /objects/:id → updates object (edit feature)
    - DELETE /objects/:id → removes object
    - Error cases (missing fields, invalid file, etc)
 
@@ -402,6 +401,7 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
    - Image upload works
    - Create object flow works end-to-end
    - Real-time sync works (open 2 browser tabs)
+   - Edit object works (if implemented)
    - Delete object works
    - Navigation between pages works
 
@@ -413,7 +413,7 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
 |-------|----------|--------|
 | No Authentication | Skip for now | Simplify scope, add later if needed |
 | No Pagination | Skip for now | Start with all objects, optimize if needed |
-| No Edit endpoint | Skip for now | Focus on core CRUD, add if time |
+| No Edit endpoint | Phase 7 (Bonus) | Add if time allows after core features |
 | No Mobile app | Skip for now | Focus on web only as agreed |
 | No Database Migrations | Manual for now | Small project, add if needed |
 | No Unit Tests | Manual testing only | Time constraint, critical path only |
@@ -428,7 +428,7 @@ At the end of the day:
 - ✅ API fully functional (tested with Postman)
 - ✅ Frontend loads and displays objects
 - ✅ Create object flow works end-to-end
-- ✅ Upload to Scaleway S3 works
+- ✅ Upload to Firebase Storage works
 - ✅ Real-time sync works (Socket.io)
 - ✅ Delete object works
 - ✅ Code is clean and well-structured

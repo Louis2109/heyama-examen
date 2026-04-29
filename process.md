@@ -12,7 +12,7 @@
 
 | Phase | Status | Start Time | End Time | Duration | Notes |
 |-------|--------|-----------|----------|----------|-------|
-| Phase 1: Setup | ⏳ In Progress | 00:00 | - | 30 min | Step 1.1 ✅ + Step 1.2 ✅ |
+| Phase 1: Setup | ⏳ In Progress | 00:00 | - | 30 min | Step 1.1 ✅ + Step 1.2 ✅ + Step 1.3 (Firebase) |
 | Phase 2: Backend API | ⏳ Not Started | - | - | 45 min | |
 | Phase 3: WebSocket | ⏳ Not Started | - | - | 20 min | |
 | Phase 4: Frontend UI | ⏳ Not Started | - | - | 30 min | |
@@ -57,17 +57,20 @@
 
 ---
 
-### 1.3 Setup Scaleway S3 Account
-- [ ] Go to https://www.scaleway.com/en/object-storage/
-- [ ] Create/Login to Scaleway account
-- [ ] Create Object Storage bucket: "heyama-objects"
-- [ ] Region: France (fr-par)
-- [ ] Create API credentials (Access Key + Secret Key)
-- [ ] Save credentials → will use in `.env`
-- [ ] Create `.env.example` in `heyama-api` with placeholder credentials
+### 1.3 Setup Firebase Storage
+- [ ] Go to https://console.firebase.google.com/
+- [ ] Create/Login with Google account
+- [ ] Create new Firebase project: "heyama"
+- [ ] Enable Cloud Storage for project
+- [ ] Create storage bucket: "heyama-objects" (default location is fine)
+- [ ] Create service account credentials (JSON file)
+- [ ] Download credentials JSON file → save locally
+- [ ] Save credentials path → will use in `.env`
+- [ ] Update `heyama-api/.env.example` with Firebase variables
+- [ ] Update `heyama-api/.env` with actual Firebase credentials
 
 **Status**: ⏳
-**Notes**:
+**Notes**: Firebase Storage is free tier (1GB), no credit card required. Perfect for students!
 
 ---
 
@@ -104,11 +107,9 @@
   NODE_ENV=development
   PORT=3001
   MONGODB_URI=mongodb+srv://[user]:[password]@[cluster].mongodb.net/heyama
-  SCALEWAY_ACCESS_KEY=your_key
-  SCALEWAY_SECRET_KEY=your_secret
-  SCALEWAY_BUCKET_NAME=heyama-objects
-  SCALEWAY_REGION=fr-par
-  SCALEWAY_ENDPOINT=https://s3.fr-par.scw.cloud
+  FIREBASE_PROJECT_ID=your_project_id
+  FIREBASE_STORAGE_BUCKET=your_bucket_name.appspot.com
+  FIREBASE_CREDENTIALS_PATH=./firebase-credentials.json
   FRONTEND_URL=http://localhost:3000
   ```
 - [ ] Create `heyama-web/.env.local`
@@ -128,7 +129,7 @@
   ```bash
   npm install mongoose @nestjs/mongoose
   npm install multer @types/multer
-  npm install aws-sdk (or @aws-sdk/client-s3 for v3)
+  npm install firebase-admin
   npm install class-validator class-transformer
   npm install @nestjs/websockets socket.io
   npm install dotenv
@@ -157,7 +158,7 @@
 ### ✅ Phase 1 Completion Checklist
 - [ ] Both `heyama-api` and `heyama-web` folders created
 - [ ] MongoDB Atlas cluster running with connection string
-- [ ] Scaleway S3 bucket created with API credentials
+- [ ] Firebase Storage bucket created with credentials
 - [ ] `.env` files configured in both projects
 - [ ] NestJS app can start (port 3001)
 - [ ] Next.js app can start (port 3000)
@@ -221,13 +222,13 @@
 
 ---
 
-### 2.4 Create Storage Service (S3 Integration)
+### 2.4 Create Storage Service (Firebase Integration)
 - [ ] Create `src/storage/storage.service.ts`
 - [ ] Implement methods:
-  - `uploadFile(file: Express.Multer.File): Promise<string>` → returns S3 URL
+  - `uploadFile(file: Express.Multer.File): Promise<string>` → returns Firebase Storage URL
   - `deleteFile(filename: string): Promise<void>`
-- [ ] Configure AWS SDK to use Scaleway S3 endpoint
-- [ ] Add error handling for S3 operations
+- [ ] Configure Firebase Admin SDK with credentials
+- [ ] Add error handling for storage operations
 
 **Status**: ⏳
 **Notes**:
@@ -287,8 +288,9 @@
   - Fields: title (text), description (text), file (file)
   - Should return: `{ _id, title, description, imageUrl, createdAt }`
 - [ ] Test GET /objects/:id → should return the object
+- [ ] Test PATCH /objects/:id → should update object (if edit feature added)
 - [ ] Test DELETE /objects/:id → should return success message
-- [ ] Verify image appears in Scaleway S3 bucket
+- [ ] Verify image appears in Firebase Storage bucket
 - [ ] Verify object record in MongoDB Atlas
 
 **Status**: ⏳
@@ -299,9 +301,9 @@
 ### ✅ Phase 2 Completion Checklist
 - [ ] MongoDB connected successfully
 - [ ] Object schema & interface created
-- [ ] Storage service integrated with Scaleway S3
-- [ ] All 4 REST endpoints working
-- [ ] File uploads working (appears in S3)
+- [ ] Storage service integrated with Firebase Storage
+- [ ] All 5 REST endpoints working (POST, GET, GET/:id, PATCH, DELETE)
+- [ ] File uploads working (appears in Firebase Storage)
 - [ ] Database records saved correctly
 - [ ] CORS configured
 - [ ] Tested in Postman (all happy path + some errors)
@@ -612,7 +614,7 @@
 
 ### 5.8 Test End-to-End Flow
 - [ ] Create object (via form)
-  - Image uploads to Scaleway S3
+  - Image uploads to Firebase Storage
   - Object appears in MongoDB
   - Home page shows new object
   - Real-time sync works
@@ -620,7 +622,7 @@
   - Page loads data from API
   - All fields display correctly
 - [ ] Delete object
-  - Image deletes from S3
+  - Image deletes from Firebase Storage
   - Object deletes from MongoDB
   - Home page updates
   - Real-time sync works
@@ -825,8 +827,9 @@
 - Reason: Battle-tested, widely used, simple integration
 - Alternative: Polling (not real-time)
 
-**Decision 4**: Scaleway S3 instead of AWS
-- Reason: Cheaper, no AWS lock-in, S3-compatible
+**Decision 4**: Firebase Storage instead of Scaleway S3
+- Reason: No payment method required, free tier (1GB), perfect for students
+- Google-managed, widely used in production
 
 ---
 
@@ -837,11 +840,12 @@
 - Check IP whitelist (0.0.0.0/0)
 - Check password doesn't have special chars (URL encode if needed)
 
-### Issue: S3 upload fails
-- Check credentials are correct
-- Check bucket name matches
-- Check region matches
-- Check endpoint URL is correct
+### Issue: Firebase Storage upload fails
+- Check Firebase credentials JSON file exists and is valid
+- Check FIREBASE_CREDENTIALS_PATH points to correct file
+- Check Firebase project ID is correct
+- Check storage bucket name matches (.appspot.com suffix)
+- Check Firebase permissions allow storage writes
 
 ### Issue: Real-time not working
 - Check Socket.io server is running
